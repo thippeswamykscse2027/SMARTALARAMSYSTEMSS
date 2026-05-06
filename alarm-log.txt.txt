@@ -1,0 +1,13 @@
+SMART ALARM SYSTEM 
+
+Date: 23-04-2026
+Time: 09:10 PM
+Status: ALARM TRIGGERED
+
+Sensor: Motion Sensor
+Location: living
+Alert Level: HIGH
+
+Message: Intruder detected near main entrance.
+Notification: Email alert sent successfully.
+Storage: Log uploaded to AWS S3 bucket.

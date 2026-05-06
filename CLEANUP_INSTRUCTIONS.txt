@@ -1,0 +1,39 @@
+========================================
+CLEANUP INSTRUCTIONS - DELETE OLD FILES
+========================================
+
+The project has been reorganized into backend/ and frontend/ folders.
+All code has been copied to the new structure.
+
+Please DELETE these old root-level files and folders manually:
+
+FILES TO DELETE:
+  - app.py
+  - config.py
+  - configure_aws.py
+  - requirements.txt
+  - .env
+  - alarm-log.txt.txt
+
+FOLDERS TO DELETE:
+  - templates/        (moved to frontend/templates/)
+  - static/           (moved to frontend/static/)
+  - __pycache__/
+
+FOLDERS TO COPY (binary files):
+  - Copy ml_model/model.pkl     -> backend/ml_model/model.pkl
+  - Copy ml_model/scaler.pkl    -> backend/ml_model/scaler.pkl
+  - Copy ml_model/iot_data.csv  -> backend/ml_model/iot_data.csv
+  - Then delete the old ml_model/ folder
+
+  - Copy logs/ folder contents  -> backend/logs/
+  - Then delete the old logs/ folder
+
+After cleanup, you can delete this file too.
+========================================
+
+TO RUN THE APP AFTER CLEANUP:
+  cd backend
+  pip install -r requirements.txt
+  python app.py
+========================================

@@ -1,0 +1,169 @@
+<!-- templates/dashboard.html -->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Alarm System - Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.min.js"></script>
+</head>
+
+<body>
+    <!-- HEADER -->
+    <header class="header">
+        <div class="header-content">
+            <h1><i class="fas fa-bell"></i> Smart Alarm System</h1>
+            <p>Real-time IoT Anomaly Detection with AWS S3 & SNS</p>
+        </div>
+        <div class="header-status">
+            <span id="connectionStatus" class="status-indicator">🟢 Connected</span>
+            <span id="wsStatus" class="status-text">WebSocket: Online</span>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <div class="container">
+
+        <!-- STATS ROW -->
+        <div class="stats-row">
+            <div class="stat-box stat-box-blue">
+                <i class="fas fa-database"></i>
+                <h3>Total Readings</h3>
+                <p id="totalReadings" class="stat-value">0</p>
+            </div>
+            <div class="stat-box stat-box-red">
+                <i class="fas fa-exclamation-triangle"></i>
+                <h3>Anomalies</h3>
+                <p id="anomaliesCount" class="stat-value">0</p>
+            </div>
+            <div class="stat-box stat-box-yellow">
+                <i class="fas fa-bell"></i>
+                <h3>Active Alerts</h3>
+                <p id="activeAlerts" class="stat-value">0</p>
+            </div>
+            <div class="stat-box stat-box-green">
+                <i class="fas fa-percentage"></i>
+                <h3>Anomaly Rate</h3>
+                <p id="anomalyRate" class="stat-value">0%</p>
+            </div>
+        </div>
+
+        <!-- TWO COLUMN LAYOUT -->
+        <div class="main-grid">
+
+            <!-- LEFT COLUMN -->
+            <div class="left-column">
+
+                <!-- INPUT SECTION -->
+                <section class="card">
+                    <h2>📥 Input Sensor Data</h2>
+                    <div class="input-section">
+                        <div class="input-group">
+                            <label>Device ID</label>
+                            <select id="deviceSelect" class="input-field">
+                                <option value="SENSOR-001">SENSOR-001 - Living Room</option>
+                                <option value="SENSOR-002">SENSOR-002 - Kitchen</option>
+                                <option value="SENSOR-003">SENSOR-003 - Bedroom</option>
+                            </select>
+                        </div>
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label>Temperature (°C)</label>
+                                <input type="number" id="tempInput" placeholder="25.5" step="0.1" value="25.0"
+                                    class="input-field">
+                            </div>
+                            <div class="input-group">
+                                <label>Humidity (%)</label>
+                                <input type="number" id="humidInput" placeholder="45.0" step="0.1" value="45.0"
+                                    class="input-field">
+                            </div>
+                            <div class="input-group">
+                                <label>Pressure (hPa)</label>
+                                <input type="number" id="pressInput" placeholder="1013.25" step="0.1" value="1013.25"
+                                    class="input-field">
+                            </div>
+                        </div>
+                        <button id="predictBtn" class="btn btn-primary">🔮 Predict & Send</button>
+                    </div>
+                </section>
+
+                <!-- BATCH CSV SECTION -->
+                <section class="card">
+                    <h2>📤 Batch Upload (CSV)</h2>
+                    <textarea id="csvInput"
+                        placeholder="device_id,temperature,humidity,pressure&#10;SENSOR-001,25.0,45.0,1013.25&#10;SENSOR-002,30.5,60.0,1012.80"
+                        class="textarea-field"></textarea>
+                    <button id="batchBtn" class="btn btn-secondary">📊 Process Batch</button>
+                </section>
+
+                <!-- CHART -->
+                <section class="card">
+                    <h2>📈 Anomaly Distribution</h2>
+                    <canvas id="anomalyChart"></canvas>
+                </section>
+
+            </div>
+
+            <!-- RIGHT COLUMN -->
+            <div class="right-column">
+
+                <!-- LIVE ALERTS SECTION -->
+                <section class="card alerts-card">
+                    <h2>🚨 Live Alerts</h2>
+                    <div class="alerts-list" id="alertsList">
+                        <p class="empty-state">No alerts yet</p>
+                    </div>
+                </section>
+
+                <!-- RECENT READINGS -->
+                <section class="card readings-card">
+                    <h2>📊 Recent Readings</h2>
+                    <div class="readings-table">
+                        <table id="readingsTable">
+                            <thead>
+                                <tr>
+                                    <th>Device</th>
+                                    <th>Temp</th>
+                                    <th>Status</th>
+                                    <th>Score</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- ACTIONS -->
+                <section class="card">
+                    <h2>⚙️ Actions</h2>
+                    <div class="actions-grid">
+                        <button id="refreshBtn" class="btn btn-small btn-info">
+                            <i class="fas fa-sync"></i> Refresh
+                        </button>
+                        <button id="clearBtn" class="btn btn-small btn-warning">
+                            <i class="fas fa-trash"></i> Clear Data
+                        </button>
+                        <button id="exportBtn" class="btn btn-small btn-success">
+                            <i class="fas fa-download"></i> Export to S3
+                        </button>
+                    </div>
+                </section>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- RESULT NOTIFICATION -->
+    <div id="notification" class="notification"></div>
+
+    <!-- SCRIPTS -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+
+</html>
